@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+*.db
+*.db-journal
+business-settings.json
+.DS_Store
+Thumbs.db

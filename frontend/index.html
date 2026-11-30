@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order2Audit — Role-Based Operations &amp; GST Audit ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Auth Screen -->
+  <div id="authView" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand-header">
+        <div class="brand-logo">O2A</div>
+        <div>
+          <h1>Order2Audit</h1>
+          <p class="muted">Enterprise Role-Based Operations &amp; Audit ERP</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="tab-btn active" data-auth-tab="login">Sign In</button>
+        <button type="button" class="tab-btn" data-auth-tab="register">Create Account</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" placeholder="owner@example.com" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In to Workspace</button>
+
+        <div class="demo-box">
+          <span class="demo-label">Quick Role Demo Sign-In (5 Workspaces):</span>
+          <div class="demo-pills">
+            <button type="button" class="pill-btn" data-demo="owner@example.com|OwnerPass123">👑 Owner</button>
+            <button type="button" class="pill-btn" data-demo="admin@example.com|AdminPass123">🏭 Admin</button>
+            <button type="button" class="pill-btn" data-demo="sales@example.com|SalesPass123">📱 Salesman</button>
+            <button type="button" class="pill-btn" data-demo="prod@example.com|ProdPass123">⚙️ Production</button>
+            <button type="button" class="pill-btn" data-demo="acct@example.com|AcctPass123">📊 Accountant</button>
+          </div>
+        </div>
+      </form>
+
+      <form id="registerForm" class="auth-form hidden">
+        <div class="field">
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" placeholder="Priya Sharma" required />
+        </div>
+        <div class="field">
+          <label for="regEmail">Work Email</label>
+          <input type="email" id="regEmail" placeholder="priya@company.com" required />
+        </div>
+        <div class="field">
+          <label for="regPassword">Password (min 6 chars)</label>
+          <input type="password" id="regPassword" minlength="6" placeholder="••••••••" required />
+        </div>
+        <div class="field">
+          <label for="regRole">Role</label>
+          <select id="regRole">
+            <option value="Salesman">Salesman</option>
+            <option value="Production">Production</option>
+            <option value="Accountant">Accountant</option>
+            <option value="Administrator">Administrator</option>
+            <option value="Owner">Owner</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo sm">O2A</div>
+        <div>
+          <div class="brand-title">Order2Audit</div>
+          <div class="brand-sub" id="workspaceLabel">ERP Workspace</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="sidebarNav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <div class="user-meta">
+            <div class="user-name" id="userName">User</div>
+            <div class="user-role" id="userRole">Role</div>
+          </div>
+        </div>
+        <button id="logoutBtn" class="btn btn-ghost btn-full">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <p class="muted" id="pageSubtitle"></p>
+        </div>
+        <div class="topbar-actions">
+          <span class="badge badge-indigo" id="roleBadge">Role</span>
+          <button id="refreshBtn" class="btn btn-outline">↻ Refresh</button>
+        </div>
+      </header>
+
+      <section class="content-area">
+        <div id="workspaceTabs" class="workspace-tabs hidden"></div>
+        <div id="pageContent"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Action</h3>
+        <button id="modalClose" class="icon-btn">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/rbac.js"></script>
+  <script src="/views-owner-admin.js"></script>
+  <script src="/views-roles.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

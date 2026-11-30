@@ -1,0 +1,317 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id    String @id @default(cuid())
+  name  String @unique
+  users User[] @relation("UserRole")
+}
+
+model User {
+  id           String @id @default(cuid())
+  email        String @unique
+  passwordHash String
+  name         String
+  roleId       String
+  role         Role   @relation("UserRole", fields: [roleId], references: [id])
+  salesmanCustomers Customer[] @relation("SalesmanCustomers")
+  salesOrders  SalesOrder[] @relation("SalesOrders")
+  notifications Notification[] @relation("UserNotifications")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Customer {
+  id               String @id @default(cuid())
+  name             String
+  type             String // e.g., "RETAILER" or "DISTRIBUTOR"
+  contactInfo      String
+  billingAddress   String
+  shippingAddress  String
+  state            String
+  gstin            String?
+  assignedSalesmanId String?
+  assignedSalesman User? @relation("SalesmanCustomers", fields: [assignedSalesmanId], references: [id])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  orders           SalesOrder[]
+}
+
+// enum CustomerType replaced with string field in Customer model
+
+model Supplier {
+  id          String @id @default(cuid())
+  name        String
+  contactInfo String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  purchases   Purchase[]
+}
+
+model Unit {
+  id   String @id @default(cuid())
+  name String @unique
+  conversionToBase Decimal @default(1)
+  productVariants ProductVariant[] @relation("UnitProductVariants")
+  bomItems BOMItem[] @relation("UnitBOMItems")
+  purchaseItems PurchaseItem[] @relation("UnitPurchaseItems")
+  rawMaterialIssues RawMaterialIssue[] @relation("UnitRawMaterialIssues")
+}
+
+model Product {
+  id          String @id @default(cuid())
+  name        String
+  category    String
+  sku         String @unique
+  hsnCode     String?
+  defaultVariantId String? @unique
+  defaultVariant ProductVariant? @relation("ProductDefaultVariant", fields: [defaultVariantId], references: [id])
+  variants    ProductVariant[] @relation("ProductVariants")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ProductVariant {
+  id          String @id @default(cuid())
+  productId   String
+  product     Product @relation("ProductVariants", fields: [productId], references: [id])
+  productDefaultOf Product? @relation("ProductDefaultVariant")
+  packSize    Decimal
+  unitId      String
+  unit        Unit @relation("UnitProductVariants", fields: [unitId], references: [id])
+  sellingPrice Decimal
+  gstPercent  Decimal @default(5)
+  imageUrl    String?
+  isActive    Boolean @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  boms        BOM[] @relation("VariantBOMs")
+  salesOrderItems SalesOrderItem[] @relation("VariantSalesOrderItems")
+  invoiceItems InvoiceItem[] @relation("VariantInvoiceItems")
+  productionRuns ProductionRun[] @relation("VariantProductionRuns")
+  dispatches Dispatch[] @relation("VariantDispatches")
+
+}
+
+
+model BOM {
+  id               String @id @default(cuid())
+  productVariantId String
+  productVariant   ProductVariant @relation("VariantBOMs", fields: [productVariantId], references: [id])
+  version          Int @default(1)
+  batchSize        Decimal
+  expectedOutput   Decimal
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  items            BOMItem[]
+}
+
+model BOMItem {
+  id        String @id @default(cuid())
+  bomId     String
+  bom       BOM @relation(fields: [bomId], references: [id])
+  materialType String // e.g., "RAW" or "PACKAGING"
+  materialId String
+  quantity  Decimal
+  unitId    String
+  unit      Unit @relation("UnitBOMItems", fields: [unitId], references: [id])
+}
+
+// enum MaterialType replaced with string field in related models
+
+model Purchase {
+  id           String @id @default(cuid())
+  supplierId   String
+  supplier     Supplier @relation(fields: [supplierId], references: [id])
+  invoiceNumber String
+  purchaseDate DateTime @default(now())
+  totalAmount Decimal
+  items        PurchaseItem[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model PurchaseItem {
+  id           String @id @default(cuid())
+  purchaseId   String
+  purchase     Purchase @relation(fields: [purchaseId], references: [id])
+  materialType String // e.g., "RAW" or "PACKAGING"
+  materialId   String
+  quantity     Decimal
+  unitId       String
+  unit         Unit @relation("UnitPurchaseItems", fields: [unitId], references: [id])
+  rate         Decimal
+  total        Decimal
+}
+
+model SalesOrder {
+  id                String @id @default(cuid())
+  customerId        String
+  customer          Customer @relation(fields: [customerId], references: [id])
+  salesmanId        String?
+  salesman          User? @relation("SalesOrders", fields: [salesmanId], references: [id])
+  status            String @default("SUBMITTED")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  items             SalesOrderItem[]
+  invoiceId         String?
+  invoice           Invoice? @relation("InvoiceSalesOrder")
+}
+
+// enum OrderStatus replaced with string field in SalesOrder model
+
+model SalesOrderItem {
+  id            String @id @default(cuid())
+  salesOrderId  String
+  salesOrder    SalesOrder @relation(fields: [salesOrderId], references: [id])
+  productVariantId String
+  productVariant ProductVariant @relation("VariantSalesOrderItems", fields: [productVariantId], references: [id])
+  quantity      Decimal
+  unitPrice     Decimal
+  totalPrice    Decimal
+}
+
+model Invoice {
+  id               String @id @default(cuid())
+  salesOrderId     String @unique
+  salesOrder       SalesOrder @relation("InvoiceSalesOrder", fields: [salesOrderId], references: [id])
+  invoiceNumber    String @unique
+  invoiceDate      DateTime @default(now())
+  totalTaxableAmount Decimal
+  cgstAmount       Decimal
+  sgstAmount       Decimal
+  igstAmount       Decimal
+  totalAmount      Decimal
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  items            InvoiceItem[]
+  creditNotes      CreditNote[]
+  payments         Payment[] @relation("InvoicePayments")
+  dispatches       Dispatch[] @relation("InvoiceDispatch")
+}
+
+model InvoiceItem {
+  id          String @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice @relation(fields: [invoiceId], references: [id])
+  productVariantId String
+  productVariant ProductVariant @relation("VariantInvoiceItems", fields: [productVariantId], references: [id])
+  quantity    Decimal
+  unitPrice   Decimal
+  taxableAmount Decimal
+  cgstAmount  Decimal
+  sgstAmount  Decimal
+  igstAmount  Decimal
+  totalAmount Decimal
+}
+
+model CreditNote {
+  id          String @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice @relation(fields: [invoiceId], references: [id])
+  creditNoteNumber String @unique
+  amount      Decimal
+  reason      String?
+  createdAt   DateTime @default(now())
+}
+
+model Dispatch {
+  id          String @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice @relation("InvoiceDispatch", fields: [invoiceId], references: [id])
+  dispatchedAt DateTime @default(now())
+  quantity    Decimal
+  productVariantId String?
+  productVariant ProductVariant? @relation("VariantDispatches", fields: [productVariantId], references: [id])
+}
+
+model ProductionRun {
+  id                String @id @default(cuid())
+  productVariantId  String
+  productVariant    ProductVariant @relation("VariantProductionRuns", fields: [productVariantId], references: [id])
+  batchSize         Decimal
+  plannedOutput     Decimal
+  actualRawMaterialIssues RawMaterialIssue[]
+  actualOutput      ProductionOutput?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model RawMaterialIssue {
+  id          String @id @default(cuid())
+  productionRunId String
+  productionRun ProductionRun @relation(fields: [productionRunId], references: [id])
+  materialId  String
+  materialType String @default("RAW")
+  quantity    Decimal
+  unitId      String
+  unit        Unit @relation("UnitRawMaterialIssues", fields: [unitId], references: [id])
+}
+
+model ProductionOutput {
+  id                String @id @default(cuid())
+  productionRunId   String @unique
+  productionRun     ProductionRun @relation(fields: [productionRunId], references: [id])
+  goodPackets       Decimal
+  damagedPackets    Decimal
+  packagingDamaged  Decimal
+  cartonsUsed       Decimal
+  createdAt         DateTime @default(now())
+}
+
+model InventoryMovement {
+  id          String @id @default(cuid())
+  materialId  String
+  materialType String // e.g., "RAW" or "PACKAGING"
+  quantity    Decimal
+  unitId      String
+  movementType String // e.g., "PURCHASE", "PRODUCTION_ISSUE", etc.
+  referenceId String?
+  createdAt   DateTime @default(now())
+}
+
+// enum MovementType replaced with string field in InventoryMovement model
+
+model Payment {
+  id          String @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice @relation("InvoicePayments", fields: [invoiceId], references: [id])
+  amount      Decimal
+  paymentDate DateTime @default(now())
+  method      String
+  reference   String?
+}
+
+model Expense {
+  id          String @id @default(cuid())
+  productionRunId String?
+  description String
+  amount      Decimal
+  expenseDate DateTime @default(now())
+}
+
+model Notification {
+  id          String @id @default(cuid())
+  userId      String
+  user        User @relation("UserNotifications", fields: [userId], references: [id])
+  title       String
+  message     String
+  isRead      Boolean @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id          String @id @default(cuid())
+  userId      String?
+  action      String
+  entity      String?
+  entityId    String?
+  details     String?
+  createdAt   DateTime @default(now())
+}
