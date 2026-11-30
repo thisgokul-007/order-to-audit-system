@@ -21,3 +21,6 @@ Open `http://localhost:4000` in your browser.
 
 ## Documentation
 - [Technical Design Note (PDF)](docs/Order2Audit_Technical_Design_Note.pdf)
+
+## Demo Video
+- [Order2Audit Demo Video (Google Drive)](https://drive.google.com/drive/folders/1i_5AZNQk0SHkNygK9i0oKCyjD_AgH1Hz)
