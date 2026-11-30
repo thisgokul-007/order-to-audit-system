@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/index.ts",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": [
+          "backend/prisma/dev.db",
+          "backend/src/**",
+          "node_modules/.prisma/**",
+          "node_modules/@prisma/**"
+        ]
+      }
+    },
+    {
+      "src": "frontend/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/index.ts" },
+    { "src": "/health", "dest": "/api/index.ts" },
+    { "src": "/styles.css", "dest": "/frontend/styles.css" },
+    { "src": "/rbac.js", "dest": "/frontend/rbac.js" },
+    { "src": "/views-owner-admin.js", "dest": "/frontend/views-owner-admin.js" },
+    { "src": "/views-roles.js", "dest": "/frontend/views-roles.js" },
+    { "src": "/app.js", "dest": "/frontend/app.js" },
+    { "src": "/(.*)", "dest": "/frontend/index.html" }
+  ]
+}
