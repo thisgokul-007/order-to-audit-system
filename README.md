@@ -18,3 +18,6 @@ npx ts-node prisma/seed.ts
 npx ts-node --files src/server.ts
 ```
 Open `http://localhost:4000` in your browser.
+
+## Documentation
+- [Technical Design Note (PDF)](docs/Order2Audit_Technical_Design_Note.pdf)
